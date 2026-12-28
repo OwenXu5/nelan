@@ -600,6 +600,38 @@ func (w *workspace) renderSettingsPage() {
 				)
 			}, style.Padding(16), style.Gap(12))
 
+			if w.options.OpenAtLogin != nil && w.options.SetOpenAtLogin != nil {
+				enabled := ui.NewSignal(w.options.OpenAtLogin())
+				silent := ui.NewSignal(w.service.SilentStartup())
+				kit.Card(func() {
+					ui.Text("启动").Style(kit.TextTitle)
+					renderSettingRow("开机自启", "登录系统后自动启动 nelan", nil, func() {
+						kit.ControlledSwitch(enabled.Get, nil, func() {
+							next := !enabled.Peek()
+							err := w.options.SetOpenAtLogin(next)
+							enabled.Set(w.options.OpenAtLogin())
+							if err != nil {
+								kit.ToastError(c, "设置开机自启失败："+err.Error())
+							} else if enabled.Peek() != next {
+								kit.ToastError(c, "开机自启设置未生效，请检查系统登录项")
+							}
+						}, "", "switch-open-at-login", kit.WithAriaLabel("开机自启"))
+					})
+					ui.Divider()
+					renderSettingRow("静默启动", "开机自启时隐藏主窗口，仅在系统托盘中运行", nil, func() {
+						kit.ControlledSwitch(func() bool { return enabled.Get() && silent.Get() },
+							func() bool { return !enabled.Get() }, func() {
+								next := !silent.Peek()
+								if err := w.service.SetSilentStartup(next); err != nil {
+									kit.ToastError(c, err.Error())
+									return
+								}
+								silent.Set(next)
+							}, "", "switch-silent-startup", kit.WithAriaLabel("静默启动"))
+					})
+				}, style.Padding(16), style.Gap(12))
+			}
+
 			if setIcon := w.options.SetTrayIcon; setIcon != nil {
 				monochrome := ui.NewSignal(w.service.MonochromeTray())
 				kit.Card(func() {

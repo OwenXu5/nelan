@@ -180,6 +180,7 @@ const (
 
 type Config struct {
 	MonochromeTray bool        `json:"monochrome_tray,omitempty"`
+	SilentStartup  bool        `json:"silent_startup,omitempty"`
 	LastMode       NetworkMode `json:"last_network_mode,omitempty"`
 	Version        int         `json:"version"`
 	Profiles       []Profile   `json:"profiles"`

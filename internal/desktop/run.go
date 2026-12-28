@@ -235,7 +235,11 @@ func runMain() bool {
 	})
 
 	mygo.App.WhenReady(func() {
+		options.OpenAtLogin = mygo.App.OpenAtLogin
+		options.SetOpenAtLogin = mygo.App.SetOpenAtLogin
+		startHidden := service.SilentStartup() && mygo.App.WasOpenedAtLogin()
 		win = mygo.NewWindow(mygo.WindowOptions{
+			Hidden:               startHidden,
 			Title:                "nelan",
 			Width:                1080,
 			Height:               700,
@@ -270,8 +274,14 @@ func runMain() bool {
 		t, err := mygo.NewTray(trayOptionsWithBadge(runtime.GOOS, initialTip, service.MonochromeTray(), false))
 		if err != nil {
 			logger.Printf("创建系统托盘失败：%v", err)
+			if startHidden {
+				showMainWindow()
+			}
 		} else {
 			tray = t
+			if startHidden && runtime.GOOS == "darwin" {
+				mygo.App.Dock.Hide()
+			}
 			trayIcons.attach(t, runtime.GOOS, service.MonochromeTray())
 			tray.OnClick(showMainWindow)
 			tray.OnRightClick(func() {

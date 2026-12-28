@@ -252,6 +252,27 @@ func (s *Service) DetectGatewayWithSPA(ctx context.Context, gateway, spaCode str
 	return config, nil
 }
 
+func (s *Service) SilentStartup() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.config.SilentStartup
+}
+
+func (s *Service) SetSilentStartup(enabled bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed {
+		return net.ErrClosed
+	}
+	next := s.config
+	next.SilentStartup = enabled
+	if err := store.Save(s.path, next); err != nil {
+		return fmt.Errorf("保存静默启动设置失败：%w", err)
+	}
+	s.config = next
+	return nil
+}
+
 func (s *Service) MonochromeTray() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()

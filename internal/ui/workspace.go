@@ -279,6 +279,8 @@ type TUNAccess interface {
 
 // NetworkOptions configures platform/network dependencies and lifecycle callbacks.
 type NetworkOptions struct {
+	OpenAtLogin     func() bool
+	SetOpenAtLogin  func(bool) error
 	SetTrayIcon     func(monochrome bool) error
 	Proxy           *app.ProxyMode
 	TUN             *app.TunMode
